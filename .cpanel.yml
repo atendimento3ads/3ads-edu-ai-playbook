@@ -1,0 +1,6 @@
+deployment:
+  tasks:
+    - /bin/mkdir -p /home1/carlo589/playbook.3ads.com.br/assets /home1/carlo589/playbook.3ads.com.br/audio
+    - /bin/cp -f index.html .htaccess robots.txt sitemap.xml og-image.png 3ads-favicon.png favicon.ico favicon-32.png apple-touch-icon.png /home1/carlo589/playbook.3ads.com.br/
+    - /bin/cp -Rf assets/. /home1/carlo589/playbook.3ads.com.br/assets/
+    - /bin/cp -Rf audio/. /home1/carlo589/playbook.3ads.com.br/audio/
