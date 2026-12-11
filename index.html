@@ -784,6 +784,23 @@
 <p><button class="btn-link" sc-camel-on-click="{{goFontes}}">Ver fontes e verificação</button></p>
 <p><a href="https://3ads.com.br/politica-de-privacidade-e-termos-de-uso/" target="_blank" rel="noopener noreferrer">Privacidade e termos de uso</a></p>
 </div></footer>
+<sc-if value="{{lead.open}}" hint-placeholder-val="{{false}}">
+<div class="lead-backdrop" aria-hidden="true"></div>
+<div class="lead-modal" id="lead-dialog" role="dialog" aria-modal="true" aria-labelledby="lead-title" aria-describedby="lead-desc">
+<form class="lead-card" novalidate sc-camel-on-submit="{{lead.submit}}">
+<p class="eyebrow">3ADS EDU AI Playbook</p>
+<h2 class="lead-title" id="lead-title">Antes de continuar</h2>
+<p class="lead-desc" id="lead-desc">Preencha seus dados uma única vez para navegar por todo o Playbook.</p>
+<div class="lead-field"><label for="lead-nome">Nome</label><input class="rb-input" id="lead-nome" type="text" autocomplete="name" required value="{{lead.nome}}" sc-camel-on-change="{{lead.onNome}}" aria-invalid="{{lead.e.nome.invalid}}" aria-describedby="lead-nome-err"><sc-if value="{{lead.e.nome.has}}" hint-placeholder-val="{{false}}"><p class="lead-err" id="lead-nome-err">{{lead.e.nome.err}}</p></sc-if></div>
+<div class="lead-field"><label for="lead-email">E-mail</label><input class="rb-input" id="lead-email" type="email" inputmode="email" autocomplete="email" required value="{{lead.email}}" sc-camel-on-change="{{lead.onEmail}}" aria-invalid="{{lead.e.email.invalid}}" aria-describedby="lead-email-err"><sc-if value="{{lead.e.email.has}}" hint-placeholder-val="{{false}}"><p class="lead-err" id="lead-email-err">{{lead.e.email.err}}</p></sc-if></div>
+<div class="lead-field"><label for="lead-whatsapp">WhatsApp</label><input class="rb-input" id="lead-whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-9999" required value="{{lead.whatsapp}}" sc-camel-on-change="{{lead.onWhats}}" aria-invalid="{{lead.e.whatsapp.invalid}}" aria-describedby="lead-whatsapp-err"><sc-if value="{{lead.e.whatsapp.has}}" hint-placeholder-val="{{false}}"><p class="lead-err" id="lead-whatsapp-err">{{lead.e.whatsapp.err}}</p></sc-if></div>
+<div class="lead-field"><label class="lead-check" for="lead-aceite"><input type="checkbox" id="lead-aceite" required checked="{{lead.aceite}}" sc-camel-on-change="{{lead.onAceite}}" aria-invalid="{{lead.e.aceite.invalid}}" aria-describedby="lead-aceite-err"><span>Autorizo a 3ADS a guardar meu nome, e-mail e WhatsApp e a entrar em contato comigo com conteúdos e novidades da 3ADS EDU, conforme a <a href="{{lead.privacyUrl}}" target="_blank" rel="noopener noreferrer">Política de privacidade e termos de uso</a>.</span></label><sc-if value="{{lead.e.aceite.has}}" hint-placeholder-val="{{false}}"><p class="lead-err" id="lead-aceite-err">{{lead.e.aceite.err}}</p></sc-if></div>
+<div class="lead-hp" aria-hidden="true"><label for="lead-site">Deixe este campo em branco</label><input id="lead-site" type="text" tabindex="-1" autocomplete="off" value="{{lead.hp}}" sc-camel-on-change="{{lead.onHp}}"></div>
+<button class="btn-solid lead-submit" type="submit" disabled="{{lead.sending}}">{{lead.btnLabel}}</button>
+<p class="lead-note">Você preenche só uma vez neste navegador.</p>
+</form>
+</div>
+</sc-if>
 <div class="toast {{toastCls}}" role="status" aria-live="polite">{{toast}}</div>
 </div>
 </x-dc>
@@ -4929,6 +4946,70 @@ function pbRemotionDefaults() {
 }
 
 /* =========================================================
+   CADASTRO NA PRIMEIRA INTERAÇÃO
+   A pessoa navega pela home rolando a página. No primeiro clique ou toque
+   em qualquer botão, link ou campo, abre um formulário curto (nome, e-mail,
+   WhatsApp e aceite dos termos). Depois de enviado, não aparece mais neste
+   navegador. Os dados vão para uma planilha Google Sheets da 3ADS por meio
+   de um Apps Script publicado como app da Web (endpoint abaixo).
+   O formulário só fica ativo nos endereços públicos do Playbook, para não
+   interferir na edição do design.
+   ========================================================= */
+const PB_LEAD = {
+  endpoint: 'https://script.google.com/macros/s/AKfycby0ZLmPW6QVi8ILkVG6ZpXyPY58EZ6XmUGnSdSZppzcilxf7r78UhK-wsDBynn7t6fx/exec',
+  hosts: ['playbook.3ads.com.br', 'www.playbook.3ads.com.br', 'atendimento3ads.github.io'],
+  storeKey: '3ads-ai-playbook-lead-v1',
+  pendingKey: '3ads-ai-playbook-lead-pendente-v1',
+  privacyUrl: 'https://3ads.com.br/politica-de-privacidade-e-termos-de-uso/',
+  termsVersion: 'v1 de 11/12/2026'
+};
+
+function pbLeadHostOk() {
+  try {
+    const h = (window.location && window.location.hostname || '').toLowerCase();
+    if (PB_LEAD.hosts.indexOf(h) !== -1) return true;
+    return !!(window.PB_LEAD_TEST && (h === 'localhost' || h === '127.0.0.1'));
+  } catch (e) { return false; }
+}
+
+function pbLeadRead(key) {
+  try { const raw = window.localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function pbLeadWrite(key, val) {
+  try { if (val === null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+}
+
+function pbLeadValidate(f) {
+  const err = {};
+  const nome = (f.nome || '').trim(), email = (f.email || '').trim(), digits = (f.whatsapp || '').replace(/\D/g, '');
+  if (nome.length < 2) err.nome = 'Informe seu nome.';
+  if (!email) err.email = 'Informe seu e-mail.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) err.email = 'Confira o e-mail. Exemplo: nome@empresa.com.br';
+  if (!digits) err.whatsapp = 'Informe seu WhatsApp com DDD.';
+  else if (digits.length < 10 || digits.length > 13) err.whatsapp = 'Confira o número. Use o DDD, por exemplo (62) 99999-9999.';
+  if (!f.aceite) err.aceite = 'Para continuar, marque a autorização.';
+  return err;
+}
+
+function pbLeadMaskPhone(v) {
+  const d = (v || '').replace(/\D/g, '').slice(0, 13);
+  if (d.length > 11) return '+' + d.slice(0, d.length - 11) + ' (' + d.slice(-11, -9) + ') ' + d.slice(-9, -4) + '-' + d.slice(-4);
+  if (d.length <= 2) return d.length ? '(' + d : '';
+  if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+  if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+  return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+}
+
+function pbLeadSend(payload) {
+  if (!PB_LEAD.endpoint) return Promise.reject(new Error('sem endpoint'));
+  return fetch(PB_LEAD.endpoint, {
+    method: 'POST', mode: 'no-cors', keepalive: true,
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+}
+
+/* =========================================================
    CAMADA DE DADOS DERIVADOS E BUSCA
    ========================================================= */
 const PB_STORE_KEY = '3ads-ai-playbook-v1';
@@ -5091,7 +5172,8 @@ class Component extends DCLogic {
       openGuide: 'g-ia-generativa', openCk: null,
       favs: {}, checks: {}, storage: 'checking', copied: null, toast: '',
       orbeKey: 'inicio', orbeStatus: 'idle', orbeT: 0, orbeDur: 0, orbeMuted: false, orbeCaptions: true, orbeNotice: '', orbeExpanded: false, orbeSlotH: 0,
-      rb: pbRemotionDefaults()
+      rb: pbRemotionDefaults(),
+      leadOpen: false, leadForm: { nome: '', email: '', whatsapp: '', aceite: false, hp: '' }, leadErr: {}, leadTried: false, leadSending: false
     };
     this._orbeKey = 'inicio'; this._orbeMute = false;
   }
@@ -5115,9 +5197,117 @@ class Component extends DCLogic {
     this.setState(next);
     this._orbeKey$ = e => { if ((e.key === 'Escape' || e.key === 'Esc') && this.state.orbeExpanded) this.orbeSetExpanded(false); };
     try { document.addEventListener('keydown', this._orbeKey$); } catch (e) {}
+    this.leadInit();
   }
 
-  componentWillUnmount() { clearTimeout(this._toastT); this.orbeClear(); try { document.removeEventListener('keydown', this._orbeKey$); } catch (e) {} }
+  componentWillUnmount() { clearTimeout(this._toastT); this.orbeClear(); try { document.removeEventListener('keydown', this._orbeKey$); } catch (e) {} this.leadUnbind(); }
+
+  /* ---------- cadastro na primeira interação ---------- */
+  leadInit() {
+    this._leadOn = false;
+    if (!pbLeadHostOk() || !PB_LEAD.endpoint) return;
+    const pend = pbLeadRead(PB_LEAD.pendingKey);
+    if (pend) pbLeadSend(pend).then(() => pbLeadWrite(PB_LEAD.pendingKey, null), () => {});
+    if (pbLeadRead(PB_LEAD.storeKey)) return;
+    this._leadOn = true;
+    this._leadGate$ = e => this.leadGate(e);
+    try { document.addEventListener('click', this._leadGate$, true); document.addEventListener('keydown', this._leadGate$, true); } catch (e) {}
+  }
+
+  leadUnbind() {
+    this._leadOn = false;
+    if (!this._leadGate$) return;
+    try { document.removeEventListener('click', this._leadGate$, true); document.removeEventListener('keydown', this._leadGate$, true); } catch (e) {}
+  }
+
+  leadGate(e) {
+    if (!this._leadOn) return;
+    const t = e.target;
+    const modal = document.getElementById('lead-dialog');
+    if (this.state.leadOpen) {
+      if (modal && t && modal.contains(t)) { if (e.type === 'keydown' && e.key === 'Tab') this.leadTrap(e, modal); return; }
+      if (e.type === 'keydown' && e.key === 'Tab') { this.leadTrap(e, modal); return; }
+      e.preventDefault(); e.stopPropagation();
+      return;
+    }
+    const el = t && t.closest ? t.closest('a,button,input,select,textarea,label,summary,[role="button"],[tabindex]:not([tabindex="-1"])') : null;
+    if (!el) return;
+    if (e.type === 'keydown' && ['Tab', 'Shift', 'Escape', 'Esc', 'Alt', 'Control', 'Meta'].indexOf(e.key) !== -1) return;
+    e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    this._leadPending = el;
+    this.setState({ leadOpen: true });
+    this.leadFocus('lead-nome');
+  }
+
+  leadTrap(e, modal) {
+    if (!modal) return;
+    const els = Array.prototype.slice.call(modal.querySelectorAll('a[href],button:not([disabled]),input:not([tabindex="-1"]),textarea'));
+    if (!els.length) return;
+    const first = els[0], last = els[els.length - 1], a = document.activeElement;
+    if (!modal.contains(a)) { e.preventDefault(); first.focus(); return; }
+    if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }
+
+  leadFocus(id) { setTimeout(() => { try { const el = document.getElementById(id); if (el) el.focus(); } catch (e) {} }, 60); }
+
+  setLeadField(k, v) {
+    const f = Object.assign({}, this.state.leadForm, { [k]: k === 'whatsapp' ? pbLeadMaskPhone(v) : v });
+    this.setState({ leadForm: f, leadErr: this.state.leadTried ? pbLeadValidate(f) : this.state.leadErr });
+  }
+
+  leadSubmit(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state, f = s.leadForm;
+    if (s.leadSending) return;
+    const err = pbLeadValidate(f), keys = Object.keys(err);
+    if (keys.length) { this.setState({ leadErr: err, leadTried: true }); this.leadFocus('lead-' + keys[0]); return; }
+    const done = () => {
+      this.leadUnbind();
+      this.setState({ leadOpen: false, leadSending: false });
+      this.flash('Cadastro feito. Pode continuar navegando.');
+      const el = this._leadPending; this._leadPending = null;
+      setTimeout(() => {
+        try {
+          if (!el || !el.isConnected) return;
+          if (el.matches('input,textarea,select')) el.focus(); else el.click();
+        } catch (x) {}
+      }, 80);
+    };
+    if (f.hp) { pbLeadWrite(PB_LEAD.storeKey, { at: new Date().toISOString() }); done(); return; }
+    const nav = PB_NAV.find(n => n.id === s.view);
+    let secao = nav ? nav.label : '';
+    if (s.detail) { const d = s.detail.kind === 'app' ? PLAYBOOK.apps.find(a => a.id === s.detail.id) : PLAYBOOK.flows.find(x => x.id === s.detail.id); if (d) secao = d.title; }
+    let link = '', origem = '';
+    try { link = window.location.origin + window.location.pathname; origem = window.location.hostname; } catch (x) {}
+    const payload = {
+      nome: f.nome.trim(), email: f.email.trim(), whatsapp: f.whatsapp.trim(), aceite: 'Sim', termos: PB_LEAD.termsVersion,
+      pagina: (typeof document !== 'undefined' && document.title) || '3ADS EDU AI Playbook', link, secao, origem, enviadoEm: new Date().toISOString()
+    };
+    this.setState({ leadSending: true });
+    pbLeadSend(payload).then(() => {
+      pbLeadWrite(PB_LEAD.storeKey, { at: payload.enviadoEm });
+      done();
+    }, () => {
+      pbLeadWrite(PB_LEAD.pendingKey, payload);
+      pbLeadWrite(PB_LEAD.storeKey, { at: payload.enviadoEm, pendente: true });
+      done();
+    });
+  }
+
+  leadVals() {
+    const s = this.state, f = s.leadForm, er = s.leadErr || {};
+    const fld = k => ({ err: er[k] || '', has: !!er[k], invalid: er[k] ? 'true' : 'false' });
+    return {
+      open: s.leadOpen, nome: f.nome, email: f.email, whatsapp: f.whatsapp, aceite: !!f.aceite, hp: f.hp,
+      e: { nome: fld('nome'), email: fld('email'), whatsapp: fld('whatsapp'), aceite: fld('aceite') },
+      onNome: e => this.setLeadField('nome', e.target.value), onEmail: e => this.setLeadField('email', e.target.value),
+      onWhats: e => this.setLeadField('whatsapp', e.target.value), onHp: e => this.setLeadField('hp', e.target.value),
+      onAceite: () => this.setLeadField('aceite', !f.aceite),
+      submit: e => this.leadSubmit(e), sending: s.leadSending, btnLabel: s.leadSending ? 'Enviando...' : 'Continuar navegando',
+      privacyUrl: PB_LEAD.privacyUrl
+    };
+  }
 
   /* ---------- Orbe: apresentação animada com linha do tempo única ---------- */
   orbeScript(key) { const all = PLAYBOOK.orbe || {}; return all[key === undefined ? this._orbeKey : key] || null; }
@@ -5806,7 +5996,7 @@ class Component extends DCLogic {
       clearAll: () => { this.persist({ favs: {}, checks: {} }); this.flash('Minha biblioteca foi limpa'); },
       goLibrary: () => this.go('biblioteca'),
 
-      rm: this.remotionVals(),
+      rm: this.remotionVals(), lead: this.leadVals(),
 
       app: app || {}, flow: flow || {},
       back: () => { this.setState({ detail: null, view: s.prev || 'inicio' }); this.scrollTop(); }, backLabel: 'Voltar para ' + prevLabel,
