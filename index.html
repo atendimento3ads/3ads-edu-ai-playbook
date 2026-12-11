@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="Playbook de IA | 3ADS EDU">
 <meta name="twitter:description" content="Tutoriais, prompts, fluxos e checklists práticos para usar IA com estratégia.">
 <meta name="twitter:image" content="https://playbook.3ads.com.br/og-image.png">
-<link rel="stylesheet" href="assets/playbook.css?v=20261211-2">
+<link rel="stylesheet" href="assets/playbook.css?v=20261211-3">
 <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Playbook de IA da 3ADS EDU","description":"Tutoriais, prompts, fluxos e checklists práticos para usar ChatGPT, Claude e Gemini com estratégia.","url":"https://playbook.3ads.com.br/","inLanguage":"pt-BR","primaryImageOfPage":"https://playbook.3ads.com.br/og-image.png","publisher":{"@type":"Organization","name":"3ADS EDU","url":"https://3adsedu.com.br/"}}</script>
@@ -798,6 +798,7 @@
 <div class="lead-hp" aria-hidden="true"><label for="lead-site">Deixe este campo em branco</label><input id="lead-site" type="text" tabindex="-1" autocomplete="off" value="{{lead.hp}}" sc-camel-on-change="{{lead.onHp}}"></div>
 <button class="btn-solid lead-submit" type="submit" disabled="{{lead.sending}}">{{lead.btnLabel}}</button>
 <p class="lead-note">Você preenche só uma vez neste navegador.</p>
+<sc-if value="{{lead.preview}}" hint-placeholder-val="{{false}}"><p class="lead-note lead-preview">Prévia do protótipo: nada é enviado para a planilha.</p></sc-if>
 </form>
 </div>
 </sc-if>
@@ -5205,7 +5206,16 @@ class Component extends DCLogic {
   /* ---------- cadastro na primeira interação ---------- */
   leadInit() {
     this._leadOn = false;
-    if (!pbLeadHostOk() || !PB_LEAD.endpoint) return;
+    this._leadPreview = false;
+    if (!pbLeadHostOk() || !PB_LEAD.endpoint) {
+      /* fora do site publicado (protótipo no Claude): prévia que abre a cada carregamento e não envia nada */
+      if (this.props.leadPreview === false) return;
+      this._leadPreview = true;
+      this._leadOn = true;
+      this._leadGate$ = e => this.leadGate(e);
+      try { document.addEventListener('click', this._leadGate$, true); document.addEventListener('keydown', this._leadGate$, true); } catch (e) {}
+      return;
+    }
     const pend = pbLeadRead(PB_LEAD.pendingKey);
     if (pend) pbLeadSend(pend).then(() => pbLeadWrite(PB_LEAD.pendingKey, null), () => {});
     if (pbLeadRead(PB_LEAD.storeKey)) return;
@@ -5274,6 +5284,7 @@ class Component extends DCLogic {
         } catch (x) {}
       }, 80);
     };
+    if (this._leadPreview) { done(); this.flash('Prévia: no site publicado, este cadastro iria para a planilha.'); return; }
     if (f.hp) { pbLeadWrite(PB_LEAD.storeKey, { at: new Date().toISOString() }); done(); return; }
     const nav = PB_NAV.find(n => n.id === s.view);
     let secao = nav ? nav.label : '';
@@ -5305,7 +5316,7 @@ class Component extends DCLogic {
       onWhats: e => this.setLeadField('whatsapp', e.target.value), onHp: e => this.setLeadField('hp', e.target.value),
       onAceite: () => this.setLeadField('aceite', !f.aceite),
       submit: e => this.leadSubmit(e), sending: s.leadSending, btnLabel: s.leadSending ? 'Enviando...' : 'Continuar navegando',
-      privacyUrl: PB_LEAD.privacyUrl
+      privacyUrl: PB_LEAD.privacyUrl, preview: !!this._leadPreview
     };
   }
 

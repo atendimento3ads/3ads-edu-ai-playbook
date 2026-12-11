@@ -478,6 +478,7 @@ a{color:#0A5FC0}a:hover{color:#0A3A6E}
 .lead-submit{width:100%;margin-top:4px}
 .lead-submit:disabled{opacity:.7;cursor:progress}
 .lead-note{margin:0;text-align:center;font-size:13px;color:var(--t2)}
+.lead-preview{padding:8px 10px;border-radius:var(--r-btn);background:var(--warn-bg);color:var(--warn)}
 @media (max-width:639px){.lead-card{padding:24px 20px}.lead-title{font-size:24px}}
 /* ===== Remotion ===== */
 .navlink{display:inline-flex;align-items:center;gap:6px}
