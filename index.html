@@ -37,7 +37,7 @@
 
 <header class="topbar">
 <div class="wrap topbar-inner">
-<button class="brand" sc-camel-on-click="{{goHome}}" aria-label="3ADS EDU AI Playbook, ir para o início">
+<button class="brand" sc-camel-on-click="{{goHome}}" aria-label="3ADS EDU AI Playbook, ir para o início" title="Ir para o início">
 <img class="logo-light" src="assets/logo-light.png" alt="3ADS EDU">
 <img class="logo-dark" src="assets/logo-dark.png" alt="3ADS EDU">
 <span class="brand-sep" aria-hidden="true"></span>
@@ -45,7 +45,7 @@
 </button>
 <nav class="mainnav" aria-label="Navegação principal">
 <sc-for list="{{navItems}}" as="n" hint-placeholder-count="8">
-<button class="navlink {{n.cls}}" aria-current="{{n.current}}" sc-camel-on-click="{{n.go}}">{{n.label}}</button>
+<button class="navlink {{n.cls}}" aria-current="{{n.current}}" sc-camel-on-click="{{n.go}}">{{n.label}}<sc-if value="{{n.isNew}}" hint-placeholder-val="{{false}}"><span class="nav-new">Novo</span></sc-if></button>
 </sc-for>
 </nav>
 <div class="topbar-right">
@@ -592,6 +592,127 @@
 <sc-if value="{{termEmpty}}" hint-placeholder-val="{{false}}">
 <div class="empty"><h3>Nenhum termo encontrado</h3><p>Tente outra palavra ou volte a mostrar todos os tipos de termo.</p><button class="btn-ghost" sc-camel-on-click="{{clearGlossQ}}">Mostrar todos os termos</button></div>
 </sc-if>
+</sc-if>
+
+<sc-if value="{{vRemotion}}" hint-placeholder-val="{{false}}">
+<section>
+<p class="eyebrow">Novidade · Motion design com IA</p>
+<h1 class="h1"><span class="v">Remotion</span> no Claude e no ChatGPT</h1>
+<p class="lead">{{rm.lead}}</p>
+<div class="meta-row"><span class="badge st-verificado">Verificado na documentação oficial</span><span class="badge badge-outline">Última verificação: {{rm.verifiedAt}}</span></div>
+</section>
+<nav class="rm-toc sec" aria-label="Nesta página" style="margin-top:32px">
+<p class="rm-toc-label">Nesta página</p>
+<div class="row"><sc-for list="{{rm.toc}}" as="t" hint-placeholder-count="8"><a class="chip" href="{{t.href}}" sc-camel-on-click="{{t.go}}">{{t.label}}</a></sc-for></div>
+</nav>
+
+<section class="sec" id="rm-onde" aria-labelledby="t-rm-onde" style="scroll-margin-top:120px">
+<div class="sec-head"><div><h2 class="h2" id="t-rm-onde">Onde usar e como ativar</h2><p class="h2-sub">{{rm.pluginNote}}</p></div></div>
+<div class="tool-grid rm-tools">
+<sc-for list="{{rm.tools}}" as="tl" hint-placeholder-count="2">
+<article class="tool-card">
+<div class="tool-head"><h3>{{tl.name}}</h3></div>
+<p class="rm-where">{{tl.where}}</p>
+<ol class="steps rm-steps"><sc-for list="{{tl.steps}}" as="st" hint-placeholder-count="4"><li><span class="step-n">{{st.n}}</span><span>{{st.text}}</span></li></sc-for></ol>
+<sc-if value="{{tl.hasTerminal}}" hint-placeholder-val="{{true}}"><p class="rm-terminal">{{tl.terminal}}</p></sc-if>
+<p class="rm-pending"><span class="badge st-pendente">Pendente de confirmação</span><span>{{tl.pending}}</span></p>
+<ul class="src-list tool-src"><sc-for list="{{tl.sources}}" as="sr" hint-placeholder-count="1"><li><a href="{{sr.url}}" target="_blank" rel="noopener noreferrer">{{sr.title}}</a><small>Fonte oficial</small></li></sc-for></ul>
+</article>
+</sc-for>
+</div>
+<div class="callout" style="margin-top:20px">
+<h2>Antes de começar</h2>
+<ul class="ul"><sc-for list="{{rm.before}}" as="w" hint-placeholder-count="2"><li>{{w.text}}</li></sc-for></ul>
+<ul class="src-list" style="margin-top:14px"><sc-for list="{{rm.beforeSources}}" as="sr" hint-placeholder-count="1"><li><a href="{{sr.url}}" target="_blank" rel="noopener noreferrer">{{sr.title}}</a></li></sc-for></ul>
+</div>
+</section>
+
+<section class="sec" id="rm-usos" aria-labelledby="t-rm-usos" style="scroll-margin-top:120px">
+<div class="sec-head"><div><h2 class="h2" id="t-rm-usos">O que vale a pena produzir com o Remotion</h2><p class="h2-sub">Peças em que composição, tipografia e tempo precisam seguir uma identidade visual com precisão.</p></div></div>
+<div class="grid-cats">
+<sc-for list="{{rm.uses}}" as="u" hint-placeholder-count="6">
+<article class="rm-use"><h3>{{u.title}}</h3><p>{{u.text}}</p></article>
+</sc-for>
+</div>
+<div class="notice info"><p>{{rm.useNote}}</p></div>
+</section>
+
+<section class="sec" id="rm-estrutura" aria-labelledby="t-rm-est" style="scroll-margin-top:120px">
+<div class="sec-head"><div><h2 class="h2" id="t-rm-est">A estrutura de um bom prompt</h2><p class="h2-sub">Quanto mais destes itens o pedido trouxer, menos o resultado depende de suposições da IA.</p></div></div>
+<div class="table-wrap"><sc-raw-table class="task-table rm-table"><sc-raw-thead><sc-raw-tr><sc-raw-th scope="col">Componente</sc-raw-th><sc-raw-th scope="col">O que especificar</sc-raw-th></sc-raw-tr></sc-raw-thead><sc-raw-tbody>
+<sc-for list="{{rm.structure}}" as="r" hint-placeholder-count="10"><sc-raw-tr><sc-raw-td>{{r.c}}</sc-raw-td><sc-raw-td>{{r.w}}</sc-raw-td></sc-raw-tr></sc-for>
+</sc-raw-tbody></sc-raw-table></div>
+</section>
+
+<section class="sec" id="rm-movimento" aria-labelledby="t-rm-mov" style="scroll-margin-top:120px">
+<div class="sec-head"><div><h2 class="h2" id="t-rm-mov">Boas práticas de direção de movimento</h2><p class="h2-sub">{{rm.movesIntro}}</p></div></div>
+<div class="rm-moves">
+<sc-for list="{{rm.moves}}" as="m" hint-placeholder-count="7">
+<article class="rm-move">
+<div class="mv-stage mv-{{m.id}}" aria-hidden="true"><span class="mv-back"></span><span class="mv-a"></span><span class="mv-b"></span><span class="mv-c"></span><span class="mv-word">Remotion</span></div>
+<h3>{{m.title}}</h3><p>{{m.text}}</p>
+</article>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" id="rm-prompts" aria-labelledby="t-rm-pr" style="scroll-margin-top:120px">
+<div class="sec-head"><div><h2 class="h2" id="t-rm-pr">Biblioteca de prompts prontos</h2><p class="h2-sub">Copie, troque o que está entre colchetes e anexe os arquivos citados no prompt.</p></div></div>
+<div class="rm-prompts">
+<sc-for list="{{rm.prompts}}" as="p" hint-placeholder-count="5">
+<article class="rm-prompt" id="{{p.anchor}}">
+<div class="rm-prompt-head"><span class="pn">{{p.n}}</span><div><h3>{{p.title}}</h3><p>{{p.when}}</p></div><span class="badge badge-outline">{{p.spec}}</span></div>
+<div class="prompt-box"><div class="prompt-bar"><span class="pb-label">Prompt</span><button class="btn-solid sm" sc-camel-on-click="{{p.copy}}">{{p.label}}</button></div><pre class="prompt">{{p.prompt}}</pre></div>
+<sc-if value="{{p.hasNote}}" hint-placeholder-val="{{false}}"><div class="notice" style="margin-top:12px;max-width:none"><p><strong>Atenção:</strong> {{p.note}}</p></div></sc-if>
+</article>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" id="rm-gerador" aria-labelledby="t-rm-ger" style="scroll-margin-top:120px">
+<div class="sec-head"><div><h2 class="h2" id="t-rm-ger">Gerador de prompts</h2><p class="h2-sub">Escolha as opções e preencha os campos. O prompt se monta sozinho conforme as suas escolhas, pronto para copiar e reutilizar.</p></div></div>
+<div class="rb">
+<div class="panel rb-form">
+<div class="rb-field" role="group" aria-labelledby="rb-l-type"><p class="rb-label" id="rb-l-type">Tipo de vídeo</p><div class="row"><sc-for list="{{rm.b.types}}" as="c" hint-placeholder-count="7"><button class="chip {{c.cls}}" aria-pressed="{{c.pressed}}" sc-camel-on-click="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+<div class="rb-field"><label class="rb-label" for="rb-obj">Objetivo do vídeo</label><input class="rb-input" id="rb-obj" type="text" autocomplete="off" placeholder="Ex.: divulgar o lançamento da nova coleção" value="{{rm.b.obj}}" sc-camel-on-change="{{rm.b.onObj}}"></div>
+<div class="rb-field" role="group" aria-labelledby="rb-l-fmt"><p class="rb-label" id="rb-l-fmt">Formato</p><div class="row"><sc-for list="{{rm.b.formats}}" as="c" hint-placeholder-count="4"><button class="chip {{c.cls}}" aria-pressed="{{c.pressed}}" sc-camel-on-click="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+<div class="rb-field" role="group" aria-labelledby="rb-l-dur"><p class="rb-label" id="rb-l-dur">Duração</p><div class="row"><sc-for list="{{rm.b.durations}}" as="c" hint-placeholder-count="8"><button class="chip {{c.cls}}" aria-pressed="{{c.pressed}}" sc-camel-on-click="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+<div class="rb-field" role="group" aria-labelledby="rb-l-sty"><p class="rb-label" id="rb-l-sty">Estilo visual</p><div class="row"><sc-for list="{{rm.b.styles}}" as="c" hint-placeholder-count="5"><button class="chip {{c.cls}}" aria-pressed="{{c.pressed}}" sc-camel-on-click="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+<div class="rb-field" role="group" aria-labelledby="rb-l-mov"><p class="rb-label" id="rb-l-mov">Movimentos <small>escolha quantos quiser</small></p><div class="row"><sc-for list="{{rm.b.moves}}" as="c" hint-placeholder-count="8"><button class="chip {{c.cls}}" aria-pressed="{{c.pressed}}" sc-camel-on-click="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+<div class="rb-field"><label class="rb-label" for="rb-story">Storyboard ou sequência de cenas <small>opcional</small></label><textarea class="rb-input" id="rb-story" rows="4" placeholder="Ex.: 0s a 3s, logotipo entra com fade. 3s a 8s, título principal com mask reveal." value="{{rm.b.story}}" sc-camel-on-change="{{rm.b.onStory}}"></textarea></div>
+<div class="rb-field"><label class="rb-label" for="rb-restr">Restrições</label><textarea class="rb-input" id="rb-restr" rows="3" value="{{rm.b.restr}}" sc-camel-on-change="{{rm.b.onRestr}}"></textarea></div>
+<div class="rb-field" role="group" aria-labelledby="rb-l-aud"><p class="rb-label" id="rb-l-aud">Áudio</p><div class="row"><sc-for list="{{rm.b.audios}}" as="c" hint-placeholder-count="4"><button class="chip {{c.cls}}" aria-pressed="{{c.pressed}}" sc-camel-on-click="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+<div class="rb-field" role="group" aria-labelledby="rb-l-del"><p class="rb-label" id="rb-l-del">Entrega</p><div class="row"><sc-for list="{{rm.b.deliveries}}" as="c" hint-placeholder-count="3"><button class="chip {{c.cls}}" aria-pressed="{{c.pressed}}" sc-camel-on-click="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+<div class="row"><button class="btn-ghost sm" sc-camel-on-click="{{rm.b.reset}}">Restaurar padrão</button></div>
+</div>
+<div class="rb-out">
+<div class="prompt-box"><div class="prompt-bar"><span class="pb-label">Seu prompt</span><button class="btn-solid sm" sc-camel-on-click="{{rm.b.copy}}">{{rm.b.label}}</button></div><pre class="prompt" aria-live="polite">{{rm.b.prompt}}</pre></div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="rm-ajustes" aria-labelledby="t-rm-aj" style="scroll-margin-top:120px">
+<div class="sec-head"><div><h2 class="h2" id="t-rm-aj">Como pedir ajustes sem perder o trabalho anterior</h2><p class="h2-sub">Peça a mudança exata em vez de pedir para refazer o vídeo inteiro.</p></div></div>
+<div class="rm-adjust">
+<sc-for list="{{rm.adjust}}" as="a" hint-placeholder-count="6">
+<div class="vs rm-vs"><div class="bad"><strong>Evite</strong>{{a.avoid}}</div><div class="good"><strong>Prefira</strong>{{a.prefer}}</div></div>
+</sc-for>
+</div>
+<div class="prompt-box" style="margin-top:20px"><div class="prompt-bar"><span class="pb-label">Inclua sempre nos pedidos de revisão</span><button class="btn-solid sm" sc-camel-on-click="{{rm.copyRevision}}">{{rm.revisionLabel}}</button></div><pre class="prompt">{{rm.revisionPrompt}}</pre></div>
+</section>
+
+<section class="sec" id="rm-checklist" aria-labelledby="t-rm-ck" style="scroll-margin-top:120px">
+<div class="sec-head"><div><h2 class="h2" id="t-rm-ck">Checklist antes de exportar</h2><p class="h2-sub">Marque os itens enquanto confere o vídeo. O progresso aparece na Minha biblioteca quando o armazenamento do navegador está disponível.</p></div></div>
+<article class="card rm-ck">
+<div class="card-top" style="padding-right:0"><span class="badge badge-type">Controle de qualidade</span><span class="badge badge-outline">{{rm.ckDone}} de {{rm.ckTotal}}</span></div>
+<div class="progress" aria-hidden="true"><span style="{{rm.ckPct}}"></span></div>
+<ul class="checks rm-checks">
+<sc-for list="{{rm.checklist}}" as="it" hint-placeholder-count="10"><li><label class="check" for="{{it.id}}"><input type="checkbox" id="{{it.id}}" checked="{{it.checked}}" sc-camel-on-change="{{it.toggle}}"><span>{{it.text}}</span></label></li></sc-for>
+</ul>
+<div class="row"><button class="btn-ghost sm" sc-camel-on-click="{{rm.ckReset}}">Desmarcar tudo</button></div>
+</article>
+<div class="notice"><p><strong>Importante:</strong> {{rm.exportNote}}</p></div>
+</section>
 </sc-if>
 
 <sc-if value="{{vMinha}}" hint-placeholder-val="{{false}}">
@@ -4623,6 +4744,191 @@ PLAYBOOK.orbe = {
 };
 
 /* =========================================================
+   REMOTION: guia de prompts para motion design com IA
+   Conteúdo base enviado pelo usuário, adaptado às regras de escrita da 3ADS.
+   Instalação, uso e licença conferidos na documentação oficial da Remotion em 11/12/2026.
+   ========================================================= */
+PLAYBOOK.remotion = {
+  verifiedAt: '11/12/2026',
+  lead: 'O Remotion cria vídeos a partir de código, com controle preciso sobre composição, elementos gráficos, movimento e tempo. Com o plugin oficial, o Claude e o ChatGPT escrevem esse código a partir do seu pedido. Para ter bons resultados, escreva o prompt como um briefing de motion design: diga o que acontece em cada cena, como cada elemento se move e o que não pode mudar.',
+  toc: [
+    { id: 'rm-onde', label: 'Onde usar' },
+    { id: 'rm-usos', label: 'O que produzir' },
+    { id: 'rm-estrutura', label: 'Estrutura do prompt' },
+    { id: 'rm-movimento', label: 'Direção de movimento' },
+    { id: 'rm-prompts', label: 'Prompts prontos' },
+    { id: 'rm-gerador', label: 'Gerador de prompts' },
+    { id: 'rm-ajustes', label: 'Como pedir ajustes' },
+    { id: 'rm-checklist', label: 'Checklist' }
+  ],
+  pluginNote: 'O plugin oficial é mantido pela própria Remotion, tanto no Claude quanto no ChatGPT. Ele cria e edita projetos Remotion e traz as Agent Skills com as boas práticas de animação, legendas, prévia e renderização.',
+  tools: [
+    {
+      id: 'claude', name: 'Claude', where: 'No Claude Code, pela aba Code do app desktop do Claude ou pelo terminal.',
+      steps: [
+        'No app desktop do Claude, selecione Code, abra Customize na barra lateral e entre em Plugins e depois em Discover.',
+        'Busque "remotion" e clique em Add no plugin Remotion publicado por remotion-dev/claude-code-plugin.',
+        'Abra uma sessão nova do Claude Code na pasta onde o vídeo vai ficar e descreva o vídeo. O Claude carrega as skills do Remotion sozinho.',
+        'Para chamar a skill de criação direto, comece o pedido com /remotion:remotion-create.'
+      ],
+      terminal: 'Pelo terminal, rode claude plugin marketplace add remotion-dev/claude-code-plugin e depois claude plugin install remotion@remotion. Reinicie o Claude Code em seguida.',
+      pending: 'Uso no chat comum do Claude, fora do Claude Code: pendente de confirmação. A documentação oficial descreve o plugin no Claude Code.',
+      sources: [{ title: 'Remotion: plugin para Claude Code', url: 'https://www.remotion.dev/docs/ai/claude-code-plugin' }]
+    },
+    {
+      id: 'chatgpt', name: 'ChatGPT', where: 'No Codex, dentro do app desktop do ChatGPT.',
+      steps: [
+        'Abra o app desktop do ChatGPT, entre na aba Plugins e busque "Remotion".',
+        'Abra o plugin Remotion e adicione ao Codex.',
+        'Crie um projeto novo, digite $remotion no prompt e aceite o plugin quando ele for sugerido.',
+        'Descreva o vídeo ou use as outras skills do Remotion.'
+      ],
+      terminal: '',
+      pending: 'Planos do ChatGPT que dão acesso ao Codex e uso pelo ChatGPT no navegador: pendente de confirmação. A documentação oficial cita somente o app desktop.',
+      sources: [{ title: 'Remotion: plugin para Codex', url: 'https://www.remotion.dev/docs/ai/codex-plugin' }]
+    }
+  ],
+  before: [
+    'Licença: o Remotion é gratuito para pessoas físicas e para equipes de até 3 pessoas. A partir de 4 pessoas, é preciso uma Company License. Confira em qual licença o seu caso se encaixa antes de usar o Remotion em trabalhos comerciais.',
+    'O plugin cria um projeto de código na pasta em que você está trabalhando. A prévia abre no Remotion Studio, e o vídeo só fica pronto para publicar depois da renderização em MP4.'
+  ],
+  beforeSources: [{ title: 'Remotion: licença e preços', url: 'https://www.remotion.dev/docs/license/pricing' }],
+  uses: [
+    { id: 'type', title: 'Motion typography', text: 'Animações de textos, títulos e palavras-chave.' },
+    { id: 'ads', title: 'Criativos publicitários', text: 'Animações de produtos, ofertas e peças estáticas.' },
+    { id: 'data', title: 'Dados e resultados', text: 'Gráficos, indicadores e relatórios animados.' },
+    { id: 'edu', title: 'Vídeos educativos', text: 'Explicação de conceitos, processos e tutoriais.' },
+    { id: 'brand', title: 'Branding', text: 'Vinhetas, animações de logotipos e apresentações de marcas.' },
+    { id: 'ui', title: 'Demonstração de interfaces', text: 'Apresentações de sites, aplicativos e sistemas.' }
+  ],
+  useNote: 'O ponto forte do Remotion é o controle sobre composição, elementos gráficos, movimento e tempo. Para cenas cinematográficas realistas, com pessoas, paisagens e movimentos de câmera, um gerador de vídeo como o Veo atende melhor.',
+  structure: [
+    { c: 'Objetivo', w: 'O que o vídeo precisa comunicar' },
+    { c: 'Plataforma', w: 'Instagram, YouTube, apresentação etc.' },
+    { c: 'Dimensões', w: '1080 × 1920, 1920 × 1080 etc.' },
+    { c: 'Duração', w: 'Tempo total em segundos' },
+    { c: 'Identidade visual', w: 'Cores, fontes, referências e estilo' },
+    { c: 'Storyboard', w: 'O que acontece em cada cena' },
+    { c: 'Movimento', w: 'Como cada elemento deve se comportar' },
+    { c: 'Restrições', w: 'O que não pode ser alterado' },
+    { c: 'Áudio', w: 'Trilha, narração, efeitos ou silêncio' },
+    { c: 'Entrega', w: 'Prévia editável ou arquivo MP4' }
+  ],
+  movesIntro: 'Pedidos como "deixe bonito", "moderno" ou "dinâmico" deixam a decisão para a IA. Descreva o comportamento visual esperado usando os nomes abaixo.',
+  moves: [
+    { id: 'fade', title: 'Fade in e fade out', text: 'Entrada ou saída gradual por opacidade. Funciona bem em movimentos discretos.' },
+    { id: 'slide', title: 'Slide', text: 'Deslocamento horizontal ou vertical para introduzir elementos.' },
+    { id: 'scale', title: 'Scale e zoom', text: 'Aumento ou redução gradual de escala para gerar destaque.' },
+    { id: 'stagger', title: 'Stagger', text: 'Entrada sequencial de elementos, com pequenos intervalos entre eles.' },
+    { id: 'ease', title: 'Ease in e ease out', text: 'Aceleração e desaceleração suaves, para um movimento mais natural.' },
+    { id: 'parallax', title: 'Parallax', text: 'Camadas com velocidades diferentes para criar sensação de profundidade.' },
+    { id: 'mask', title: 'Mask reveal', text: 'Revelação progressiva de um texto ou imagem por meio de uma máscara.' }
+  ],
+  prompts: [
+    {
+      id: 'arte-estatica', n: '01', title: 'Transformar uma arte estática em motion', spec: '8 s, dimensões da arte',
+      when: 'Útil para equipes de conteúdo e redes sociais.',
+      prompt: 'Utilize o plugin Remotion para transformar a arte anexada em um vídeo animado de 8 segundos, preservando integralmente sua identidade visual.\n\n- Mantenha as dimensões originais da imagem.\n- Não altere textos, fotografias, cores, logotipos ou informações.\n- Não adicione novos elementos gráficos.\n- Utilize movimentos suaves e discretos.\n- Aplique um leve movimento de aproximação na composição, sem cortar informações.\n- Priorize a legibilidade durante todo o vídeo.\n- Evite efeitos chamativos, rotações bruscas ou distorções.\n- Crie uma finalização suave, preferencialmente em loop.\n- Disponibilize a prévia do vídeo no Remotion Studio para minha aprovação.',
+      note: 'Um PNG fechado não dá ao Remotion acesso às camadas da arte. Para animar cada elemento com precisão, envie fotografias, textos, fundo e logotipo separados, de preferência em PNG transparente ou SVG.'
+    },
+    {
+      id: 'trafego', n: '02', title: 'Criativo para tráfego pago', spec: '15 s, 1080 × 1920 px',
+      when: 'Para anúncios no Instagram e no Facebook.',
+      prompt: 'Crie um vídeo publicitário com o Remotion, focado em conversão, para veiculação no Instagram e Facebook Ads.\n\nFormato: 1080 × 1920 px.\nDuração: 15 segundos.\nEstilo: moderno, comercial, objetivo e visualmente limpo.\n\nStoryboard:\n- 0s a 3s: apresentar o gancho principal com uma entrada de texto de alto impacto.\n- 3s a 7s: apresentar o produto e sua principal proposta de valor.\n- 7s a 11s: destacar os diferenciais com animações sequenciais.\n- 11s a 15s: apresentar a oferta e o CTA, mantendo-os visíveis para leitura.\n\nUtilize transições suaves, contraste adequado e hierarquia tipográfica clara. Respeite as áreas de segurança da interface das redes sociais.\n\nO vídeo deve ser compreensível mesmo sem áudio.\n\nNão invente informações comerciais, benefícios ou preços que não tenham sido fornecidos.',
+      note: ''
+    },
+    {
+      id: 'educativo', n: '03', title: 'Vídeo educativo', spec: '30 s, 1080 × 1920 px',
+      when: 'Troque o tema entre colchetes e anexe a identidade visual da sua marca.',
+      prompt: 'Crie um vídeo educativo utilizando o Remotion, seguindo a identidade visual da marca presente no material anexado.\n\nTema: [INSERIR TEMA]\nDuração: 30 segundos.\nFormato: 1080 × 1920 px.\n\nEstruture o vídeo em cinco cenas:\n1. Pergunta inicial que desperte curiosidade.\n2. Apresentação do conceito.\n3. Explicação visual por meio de um diagrama animado.\n4. Exemplo prático de aplicação.\n5. Síntese do aprendizado.\n\nUtilize linguagem acessível, tipografia legível, ícones consistentes e animações que facilitem a compreensão do conteúdo.\n\nPriorize uma ideia principal por cena. Não utilize elementos decorativos que concorram com a informação.\n\nDeixe textos, cores e duração das cenas editáveis no Remotion Studio.',
+      note: ''
+    },
+    {
+      id: 'relatorio', n: '04', title: 'Relatório de resultados animado', spec: '25 s, 1920 × 1080 px',
+      when: 'Anexe os dados que o vídeo deve apresentar.',
+      prompt: 'Transforme os dados anexados em um vídeo de apresentação de resultados, com duração de 25 segundos e formato horizontal de 1920 × 1080 px.\n\nUtilize uma estética corporativa contemporânea, inspirada em dashboards minimalistas.\n\nApresente os principais indicadores por meio de contadores animados, gráficos de barras, linhas de evolução e comparativos.\n\nCada indicador deve ter título, valor, unidade de medida e contexto de comparação quando disponível.\n\nAnime os gráficos progressivamente, mantendo os dados legíveis após a conclusão do movimento.\n\nNão invente métricas, arredonde indevidamente valores ou altere a proporção visual dos gráficos.\n\nFinalize com os principais insights extraídos dos dados fornecidos.',
+      note: ''
+    },
+    {
+      id: 'interface', n: '05', title: 'Apresentação de sites e interfaces UX/UI', spec: '20 s, 1920 × 1080 px',
+      when: 'Anexe as telas em desktop e mobile.',
+      prompt: 'Crie um vídeo de apresentação da interface anexada, utilizando o Remotion.\n\nDuração: 20 segundos.\nFormato: 1920 × 1080 px.\nEstilo: portfólio de design digital premium e minimalista.\n\nInicie com uma visão geral da interface e avance para aproximações suaves das funcionalidades mais relevantes.\n\nDestaque detalhes de navegação, componentes, interações e hierarquia de informação.\n\nUtilize movimentos de câmera simulados, máscaras de revelação e transições suaves entre as telas.\n\nPreserve integralmente as interfaces originais, sem alterar textos, componentes ou elementos de design.\n\nFinalize apresentando uma visão geral da solução em desktop e mobile, utilizando os arquivos fornecidos.',
+      note: ''
+    }
+  ],
+  builder: {
+    types: ['Motion de arte estática', 'Criativo para tráfego pago', 'Vídeo educativo', 'Relatório de resultados', 'Apresentação de interface', 'Motion typography', 'Vinheta de marca'],
+    formats: ['1080 × 1920 px (vertical)', '1080 × 1350 px (retrato 4:5)', '1080 × 1080 px (quadrado)', '1920 × 1080 px (horizontal)'],
+    durations: [6, 8, 10, 15, 20, 30, 45, 60],
+    styles: ['Minimalista e sofisticado', 'Corporativo contemporâneo', 'Comercial e objetivo', 'Editorial', 'Seguir a identidade visual anexada'],
+    moves: ['Fade', 'Scale suave', 'Slide', 'Stagger', 'Parallax', 'Mask reveal', 'Contadores animados', 'Loop contínuo'],
+    audios: ['Sem áudio', 'Trilha sonora anexada', 'Narração anexada', 'Narração e trilha anexadas'],
+    deliveries: [
+      { id: 'previa', label: 'Prévia editável', text: 'Prévia editável no Remotion Studio.' },
+      { id: 'mp4', label: 'Arquivo MP4', text: 'Renderização e entrega do arquivo MP4.' },
+      { id: 'ambos', label: 'Prévia e depois MP4', text: 'Prévia editável no Remotion Studio para minha aprovação. Depois da aprovação, renderize e entregue o arquivo MP4.' }
+    ],
+    defaults: { type: 'Motion de arte estática', obj: '', format: '1080 × 1920 px (vertical)', dur: 15, style: 'Minimalista e sofisticado', moves: ['Fade', 'Scale suave'], story: '', restr: 'Preservar textos, fotografias, logotipos e identidade visual. Não inventar informações.', audio: 'Sem áudio', delivery: 'previa' }
+  },
+  adjust: [
+    { avoid: 'Deixe mais bonito', prefer: 'Reduza a intensidade dos movimentos e suavize as transições' },
+    { avoid: 'Faça mais dinâmico', prefer: 'Reduza o intervalo entre a entrada dos elementos para 0,2 segundo' },
+    { avoid: 'Melhore o texto', prefer: 'Aumente o tamanho do título e preserve seu conteúdo' },
+    { avoid: 'Mude a animação', prefer: 'Substitua a entrada lateral por um fade in de 0,5 segundo' },
+    { avoid: 'Ficou muito parado', prefer: 'Adicione um movimento contínuo de aproximação de 3%' },
+    { avoid: 'Refaça o vídeo', prefer: 'Altere somente a segunda cena. Preserve as demais' }
+  ],
+  revisionPrompt: 'Realize exclusivamente os ajustes solicitados. Preserve todas as demais características visuais, conteúdos e animações já aprovados.',
+  checklist: [
+    'Dimensões corretas para a plataforma',
+    'Textos e informações originais preservados',
+    'Identidade visual respeitada',
+    'Legibilidade em dispositivos móveis',
+    'Textos visíveis por tempo suficiente',
+    'Movimentos fluidos e sem exageros',
+    'Nenhum elemento cortado ou sobreposto indevidamente',
+    'Áudio sincronizado, quando aplicável',
+    'CTA legível, quando aplicável',
+    'Prévia aprovada antes da exportação'
+  ],
+  exportNote: 'Para publicar o vídeo ou enviar pelo WhatsApp, peça explicitamente a renderização e a entrega do arquivo MP4. A prévia no Remotion Studio não equivale ao vídeo exportado.'
+};
+
+function pbRemotionPrompt(rb) {
+  const B = PLAYBOOK.remotion.builder;
+  const del = B.deliveries.find(d => d.id === rb.delivery) || B.deliveries[0];
+  const moves = B.moves.filter(m => rb.moves.indexOf(m) !== -1);
+  const obj = (rb.obj || '').trim(), story = (rb.story || '').trim(), restr = (rb.restr || '').trim();
+  return [
+    'Utilize o Remotion para criar um vídeo.',
+    '',
+    'TIPO: ' + rb.type,
+    'OBJETIVO: ' + (obj || '[Definir objetivo]'),
+    'FORMATO: ' + rb.format,
+    'DURAÇÃO: ' + rb.dur + ' segundos',
+    'FRAME RATE: 30 fps',
+    'ESTILO VISUAL: ' + rb.style,
+    'MOVIMENTOS: ' + (moves.length ? moves.join(', ') : 'Escolha os movimentos mais adequados ao objetivo'),
+    'ÁUDIO: ' + rb.audio,
+    '',
+    'STORYBOARD:',
+    story || 'Proponha uma sequência de cenas coerente com o objetivo e a duração do vídeo.',
+    '',
+    'RESTRIÇÕES:',
+    restr || 'Nenhuma restrição adicional.',
+    '',
+    'Priorize a legibilidade, a hierarquia visual, a consistência da marca e a fluidez das animações. Respeite as margens de segurança e verifique o resultado visualmente.',
+    '',
+    'ENTREGA: ' + del.text
+  ].join('\n');
+}
+
+function pbRemotionDefaults() {
+  const d = PLAYBOOK.remotion.builder.defaults;
+  return Object.assign({}, d, { moves: d.moves.slice() });
+}
+
+/* =========================================================
    CAMADA DE DADOS DERIVADOS E BUSCA
    ========================================================= */
 const PB_STORE_KEY = '3ads-ai-playbook-v1';
@@ -4766,6 +5072,7 @@ const PB_NAV = [
   { id: 'prompting', label: 'Prompts' },
   { id: 'comparativo', label: 'Comparativo' },
   { id: 'glossario', label: 'Glossário' },
+  { id: 'remotion', label: 'Remotion', isNew: true },
   { id: 'minha', label: 'Minha biblioteca' }
 ];
 const PB_QUICK = ['plano de aula', 'apresentação', 'proposta comercial', 'imagens', 'pesquisa com fontes', 'projeto', 'reunião', 'planilha', 'chatgpt', 'claude', 'gemini'];
@@ -4783,7 +5090,8 @@ class Component extends DCLogic {
       glossQ: '', glossKind: 'todos', focusTerm: null, focusCmp: null,
       openGuide: 'g-ia-generativa', openCk: null,
       favs: {}, checks: {}, storage: 'checking', copied: null, toast: '',
-      orbeKey: 'inicio', orbeStatus: 'idle', orbeT: 0, orbeDur: 0, orbeMuted: false, orbeCaptions: true, orbeNotice: '', orbeExpanded: false, orbeSlotH: 0
+      orbeKey: 'inicio', orbeStatus: 'idle', orbeT: 0, orbeDur: 0, orbeMuted: false, orbeCaptions: true, orbeNotice: '', orbeExpanded: false, orbeSlotH: 0,
+      rb: pbRemotionDefaults()
     };
     this._orbeKey = 'inicio'; this._orbeMute = false;
   }
@@ -5239,11 +5547,55 @@ class Component extends DCLogic {
     };
   }
 
+  /* ---------- página Remotion ---------- */
+  setRb(patch) { this.setState({ rb: Object.assign({}, this.state.rb, patch) }); }
+
+  remotionVals() {
+    const R = PLAYBOOK.remotion, s = this.state, rb = s.rb, B = R.builder, copied = s.copied;
+    const chip = (group, value, label, on) => ({ label: label || String(value), cls: on ? 'is-on' : '', pressed: on ? 'true' : 'false', pick: () => this.setRb({ [group]: value }) });
+    const ckItems = R.checklist.map((t, i) => ({ text: t, id: 'rm-ck-' + i, checked: !!s.checks['rm:ck:' + i], toggle: () => this.toggleCheck('rm:ck:' + i) }));
+    const ckDone = ckItems.filter(x => x.checked).length;
+    const built = pbRemotionPrompt(rb);
+    return {
+      lead: R.lead, verifiedAt: R.verifiedAt, pluginNote: R.pluginNote, useNote: R.useNote, movesIntro: R.movesIntro, exportNote: R.exportNote,
+      toc: R.toc.map(t => ({ label: t.label, href: '#' + t.id, go: e => { if (e && e.preventDefault) e.preventDefault(); this.goAnchor('remotion', t.id); } })),
+      tools: R.tools.map(t => ({ name: t.name, where: t.where, steps: t.steps.map((x, i) => ({ n: i + 1, text: x })), hasTerminal: !!t.terminal, terminal: t.terminal, pending: t.pending, sources: t.sources })),
+      before: R.before.map(x => ({ text: x })), beforeSources: R.beforeSources,
+      uses: R.uses, structure: R.structure, moves: R.moves,
+      prompts: R.prompts.map(p => {
+        const key = 'rm:prompt:' + p.id;
+        return { id: p.id, anchor: 'rm-prompt-' + p.id, n: p.n, title: p.title, spec: p.spec, when: p.when, prompt: p.prompt, hasNote: !!p.note, note: p.note,
+          copy: () => this.copy(key, p.prompt), label: copied === key ? 'Copiado' : 'Copiar prompt' };
+      }),
+      adjust: R.adjust,
+      revisionPrompt: R.revisionPrompt, copyRevision: () => this.copy('rm:rev', R.revisionPrompt), revisionLabel: copied === 'rm:rev' ? 'Copiado' : 'Copiar instrução',
+      checklist: ckItems, ckDone, ckTotal: ckItems.length, ckPct: 'width:' + Math.round(ckDone / ckItems.length * 100) + '%',
+      ckReset: () => { const checks = Object.assign({}, s.checks); R.checklist.forEach((t, i) => delete checks['rm:ck:' + i]); this.persist({ checks }); },
+      b: {
+        types: B.types.map(x => chip('type', x, x, rb.type === x)),
+        formats: B.formats.map(x => chip('format', x, x, rb.format === x)),
+        durations: B.durations.map(x => chip('dur', x, x + ' s', rb.dur === x)),
+        styles: B.styles.map(x => chip('style', x, x, rb.style === x)),
+        audios: B.audios.map(x => chip('audio', x, x, rb.audio === x)),
+        deliveries: B.deliveries.map(d => chip('delivery', d.id, d.label, rb.delivery === d.id)),
+        moves: B.moves.map(m => {
+          const on = rb.moves.indexOf(m) !== -1;
+          return { label: m, cls: on ? 'is-on' : '', pressed: on ? 'true' : 'false', pick: () => this.setRb({ moves: on ? rb.moves.filter(x => x !== m) : rb.moves.concat([m]) }) };
+        }),
+        obj: rb.obj, story: rb.story, restr: rb.restr,
+        onObj: e => this.setRb({ obj: e.target.value }), onStory: e => this.setRb({ story: e.target.value }), onRestr: e => this.setRb({ restr: e.target.value }),
+        prompt: built, copy: () => this.copy('rm:builder', built), label: copied === 'rm:builder' ? 'Copiado' : 'Copiar prompt',
+        reset: () => { this.setState({ rb: pbRemotionDefaults() }); this.flash('Gerador restaurado'); }
+      }
+    };
+  }
+
   renderVals() {
     const P = PLAYBOOK, s = this.state;
     const v = s.detail ? s.detail.kind : s.view;
-    const nav = PB_NAV.map(n => ({
-      label: n.label, cls: (s.view === n.id && !s.detail) ? 'is-active' : ((s.view === n.id) ? 'is-parent' : ''),
+    /* "Início" fica fora do menu: o logotipo leva para a home */
+    const nav = PB_NAV.filter(n => n.id !== 'inicio').map(n => ({
+      label: n.label, isNew: !!n.isNew, cls: (s.view === n.id && !s.detail) ? 'is-active' : ((s.view === n.id) ? 'is-parent' : ''),
       current: (s.view === n.id && !s.detail) ? 'page' : null, go: () => this.go(n.id)
     }));
 
@@ -5391,6 +5743,10 @@ class Component extends DCLogic {
       const done = c.items.filter((t, i) => s.checks['ck:' + c.id + ':' + i]).length;
       if (done) progress.push({ title: c.title, done, total: c.items.length, pct: 'width:' + Math.round(done / c.items.length * 100) + '%', open: () => this.go('comece', { openCk: c.id }) });
     });
+    if (P.remotion) {
+      const rk = P.remotion.checklist, rDone = rk.filter((t, i) => s.checks['rm:ck:' + i]).length;
+      if (rDone) progress.push({ title: 'Checklist antes de exportar (Remotion)', done: rDone, total: rk.length, pct: 'width:' + Math.round(rDone / rk.length * 100) + '%', open: () => this.goAnchor('remotion', 'rm-checklist') });
+    }
     const exportText = () => {
       const lines = ['Minha biblioteca 3ADS EDU AI Playbook', ''];
       favCards.forEach(c => lines.push('- [' + c.typeLabel + '] ' + c.title));
@@ -5418,7 +5774,7 @@ class Component extends DCLogic {
       verifiedAt: P.meta.verifiedAt, verifyNote: P.meta.verifyNote, version: P.meta.version,
 
       vInicio: v === 'inicio', vComece: v === 'comece', vBiblioteca: v === 'biblioteca', vFluxos: v === 'fluxos', vPrompting: v === 'prompting',
-      vComparativo: v === 'comparativo', vGlossario: v === 'glossario', vMinha: v === 'minha', vApp: !!app, vFlow: !!flow,
+      vComparativo: v === 'comparativo', vGlossario: v === 'glossario', vMinha: v === 'minha', vRemotion: v === 'remotion', vApp: !!app, vFlow: !!flow,
 
       homeQ: s.homeQ, onHomeQ: e => this.setState({ homeQ: e.target.value }), homeHasQ: !!homeQ, homeClear: () => this.setState({ homeQ: '' }),
       homeResults, homeCount, homeEmpty: !!homeQ && homeCount === 0, homeHasResults: homeCount > 0,
@@ -5449,6 +5805,8 @@ class Component extends DCLogic {
       exportFavs: () => this.copy('export', exportText()), exportLabel: copied === 'export' ? 'Lista copiada' : 'Copiar lista',
       clearAll: () => { this.persist({ favs: {}, checks: {} }); this.flash('Minha biblioteca foi limpa'); },
       goLibrary: () => this.go('biblioteca'),
+
+      rm: this.remotionVals(),
 
       app: app || {}, flow: flow || {},
       back: () => { this.setState({ detail: null, view: s.prev || 'inicio' }); this.scrollTop(); }, backLabel: 'Voltar para ' + prevLabel,
